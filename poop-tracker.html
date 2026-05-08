@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>💩 Poop Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FDF6EE;
+    --surface: #FFF9F2;
+    --card: #FFFFFF;
+    --accent: #C8642A;
+    --accent-light: #F5E6D8;
+    --accent-dark: #7A3810;
+    --text: #1A1208;
+    --text-muted: #7A6A55;
+    --text-light: #B09A80;
+    --border: rgba(138, 100, 60, 0.15);
+    --border-strong: rgba(138, 100, 60, 0.3);
+    --success: #4A7C3F;
+    --danger: #C03030;
+    --shadow: 0 2px 12px rgba(90, 50, 10, 0.08);
+    --shadow-lg: 0 8px 32px rgba(90, 50, 10, 0.12);
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* grain texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+  /* HEADER */
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2.5rem; }
+  .logo { font-size: 24px; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+  .logo span { color: var(--text); }
+  .date-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--accent-light);
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+  }
+
+  /* HERO COUNT */
+  .hero {
+    background: var(--accent);
+    border-radius: 24px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '💩';
+    position: absolute;
+    font-size: 120px;
+    opacity: 0.08;
+    bottom: -20px;
+    right: -10px;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .hero-label { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.65); margin-bottom: 8px; }
+  .hero-count { font-size: 80px; font-weight: 800; color: #fff; line-height: 1; letter-spacing: -0.04em; }
+  .hero-day { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 6px; }
+  .hero-pips { font-size: 20px; margin-top: 12px; min-height: 28px; letter-spacing: 2px; }
+
+  /* BUTTONS */
+  .btn-log {
+    width: 100%;
+    padding: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+  .btn-log:hover { background: #2e1e0a; }
+  .btn-log:active { transform: scale(0.97); }
+
+  .btn-undo {
+    width: 100%;
+    padding: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2rem;
+  }
+  .btn-undo:hover { background: var(--accent-light); color: var(--accent-dark); border-color: var(--border-strong); }
+
+  /* STATS ROW */
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 2rem; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .stat-val { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.03em; }
+  .stat-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-light); margin-top: 3px; }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 12px; }
+
+  /* HISTORY */
+  .history-list { background: var(--card); border-radius: 18px; border: 1px solid var(--border); overflow: hidden; box-shadow: var(--shadow); margin-bottom: 2rem; }
+  .history-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .history-row:last-child { border-bottom: none; }
+  .history-row:hover { background: var(--surface); }
+  .history-row.today { background: var(--accent-light); }
+  .history-date { font-size: 13px; font-weight: 600; color: var(--text); }
+  .history-meta { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .history-right { display: flex; align-items: center; gap: 10px; }
+  .history-pips { font-size: 14px; letter-spacing: 1px; }
+  .history-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 3px 10px;
+    border-radius: 100px;
+    min-width: 32px;
+    text-align: center;
+  }
+  .empty-history { padding: 2.5rem; text-align: center; color: var(--text-light); font-size: 14px; }
+
+  /* CHART */
+  .chart-wrap { background: var(--card); border-radius: 18px; border: 1px solid var(--border); padding: 20px 18px; box-shadow: var(--shadow); margin-bottom: 2rem; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; margin-bottom: 8px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bar-fill {
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    background: var(--accent-light);
+    border: 1px solid rgba(200, 100, 42, 0.2);
+    transition: height 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-height: 3px;
+  }
+  .bar-fill.today-bar { background: var(--accent); border-color: var(--accent-dark); }
+  .bar-num { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-muted); }
+  .bar-day { font-size: 9px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-light); }
+  .bar-day.today-label { color: var(--accent); }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    opacity: 0;
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 100;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* FOOTER */
+  footer { text-align: center; font-size: 11px; color: var(--text-light); margin-top: 1rem; }
+
+  @keyframes pop { 0%{transform:scale(1)} 40%{transform:scale(1.18)} 100%{transform:scale(1)} }
+  .pop { animation: pop 0.3s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">💩 <span>PoopLog</span></div>
+    <div class="date-chip" id="date-chip"></div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-label">Today's count</div>
+    <div class="hero-count" id="hero-count">0</div>
+    <div class="hero-day" id="hero-day"></div>
+    <div class="hero-pips" id="hero-pips"></div>
+  </div>
+
+  <button class="btn-log" onclick="logPoop()">💩 Log a poop</button>
+  <button class="btn-undo" onclick="undoPoop()">↩ Undo last entry</button>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-val" id="stat-streak">0</div>
+      <div class="stat-label">Day streak 🔥</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-avg">0</div>
+      <div class="stat-label">7-day avg</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-total">0</div>
+      <div class="stat-label">All time</div>
+    </div>
+  </div>
+
+  <div class="section-title">Last 7 days</div>
+  <div class="chart-wrap">
+    <div class="bars" id="chart-bars"></div>
+  </div>
+
+  <div class="section-title">History</div>
+  <div class="history-list" id="history-list"></div>
+
+  <footer>Your data is stored locally in your browser.</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const STORE_KEY = 'poop-tracker-data';
+  let data = {};
+
+  function load() {
+    try { data = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e) { data = {}; }
+  }
+  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+  function todayKey() { return new Date().toISOString().slice(0,10); }
+
+  function getDayKey(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().slice(0,10);
+  }
+
+  function formatKey(k) {
+    const d = new Date(k + 'T12:00:00');
+    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+  }
+
+  function shortDay(k) {
+    const d = new Date(k + 'T12:00:00');
+    return d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0,3).toUpperCase();
+  }
+
+  function logPoop() {
+    const k = todayKey();
+    data[k] = (data[k] || 0) + 1;
+    save();
+    render();
+    showToast('Logged! 💩');
+    const el = document.getElementById('hero-count');
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
+  function undoPoop() {
+    const k = todayKey();
+    if (!data[k]) { showToast('Nothing to undo'); return; }
+    data[k]--;
+    if (data[k] === 0) delete data[k];
+    save();
+    render();
+    showToast('Undone ↩');
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function render() {
+    const today = todayKey();
+    const count = data[today] || 0;
+    const now = new Date();
+
+    document.getElementById('date-chip').textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    document.getElementById('hero-count').textContent = count;
+    document.getElementById('hero-day').textContent = now.toLocaleDateString('en-GB', { weekday: 'long' });
+    document.getElementById('hero-pips').textContent = count > 0 ? Array(Math.min(count,8)).fill('💩').join('') + (count > 8 ? ` +${count-8}` : '') : '';
+
+    // streak
+    let streak = 0;
+    const check = new Date();
+    while (true) {
+      const dk = check.toISOString().slice(0,10);
+      if (data[dk] > 0) { streak++; check.setDate(check.getDate()-1); }
+      else break;
+    }
+    document.getElementById('stat-streak').textContent = streak;
+
+    // 7-day avg
+    let sum7 = 0;
+    for (let i = 0; i < 7; i++) { sum7 += data[getDayKey(-i)] || 0; }
+    document.getElementById('stat-avg').textContent = (sum7/7).toFixed(1);
+
+    // all time
+    const total = Object.values(data).reduce((a,b) => a+b, 0);
+    document.getElementById('stat-total').textContent = total;
+
+    // chart (last 7 days, oldest to newest)
+    const days7 = Array.from({length:7}, (_,i) => getDayKey(i-6));
+    const max7 = Math.max(...days7.map(k => data[k] || 0), 1);
+    const barsEl = document.getElementById('chart-bars');
+    barsEl.innerHTML = days7.map(k => {
+      const v = data[k] || 0;
+      const pct = Math.max((v / max7) * 72, v > 0 ? 8 : 3);
+      const isToday = k === today;
+      return `<div class="bar-col">
+        <div class="bar-num">${v > 0 ? v : ''}</div>
+        <div class="bar-fill${isToday ? ' today-bar' : ''}" style="height:${pct}px"></div>
+        <div class="bar-day${isToday ? ' today-label' : ''}">${shortDay(k)}</div>
+      </div>`;
+    }).join('');
+
+    // history
+    const keys = Object.keys(data).sort().reverse().slice(0,30);
+    const histEl = document.getElementById('history-list');
+    if (!keys.length) {
+      histEl.innerHTML = '<div class="empty-history">No logs yet — tap the button to start!</div>';
+      return;
+    }
+    histEl.innerHTML = keys.map(k => {
+      const v = data[k];
+      const isToday = k === today;
+      const pips = Array(Math.min(v,5)).fill('💩').join('') + (v > 5 ? `+${v-5}` : '');
+      const label = isToday ? 'Today' : formatKey(k);
+      const meta = isToday ? '' : `<div class="history-meta">${k}</div>`;
+      return `<div class="history-row${isToday ? ' today' : ''}">
+        <div>
+          <div class="history-date">${label}</div>
+          ${meta}
+        </div>
+        <div class="history-right">
+          <span class="history-pips">${pips}</span>
+          <span class="history-num">${v}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  load();
+  render();
+</script>
+</body>
+</html>
